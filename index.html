@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safety Photo Reviewer · Control de EPI en obra</title>
+  <!-- Solo se ejecuta código de esta misma web, y el navegador no puede enviar nada a ninguna otra. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Finds people without a hard hat or hi-vis vest in construction site photos and videos, in your browser, and creates a PDF report.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cpath d='M6 21a10 10 0 0 1 20 0z' fill='%23F2C200'/%3E%3Crect x='4' y='21' width='24' height='3' rx='1.5' fill='%23F2C200'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/file-warning.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Safety Photo Reviewer <span>control de EPI en fotos y vídeos de obra</span></h1>
+    <div class="status" id="status">Cargando modelos…</div>
+    <button class="top-btn" id="guide">Guía de uso</button>
+    <button class="top-btn" id="about">Acerca de</button>
+    <select class="top-btn" id="lang" aria-label="Idioma"></select>
+  </header>
+
+  <section class="toolbar">
+    <label class="btn primary">
+      Elegir fotos o vídeos <input type="file" id="files" accept="image/*,video/*" multiple hidden>
+    </label>
+    <button class="btn" id="samples" disabled>Analizar fotos de ejemplo</button>
+    <label class="opt">Motor
+      <select id="backend">
+        <option value="webgpu">WebGPU (GPU)</option>
+        <option value="wasm">WASM (CPU)</option>
+      </select>
+    </label>
+    <span class="hint">El análisis se hace en este navegador. Las fotos y los vídeos no se envían a ningún sitio.</span>
+  </section>
+
+  <div class="drop" id="drop">Suelta aquí fotos o vídeos de obra</div>
+
+  <section class="bulk" id="report" aria-label="Informe en PDF" hidden></section>
+
+  <main id="results"></main>
+
+  <template id="card">
+    <article class="card">
+      <div class="card-img"><img alt="Copia marcada"></div>
+      <div class="card-side">
+        <div class="card-head"><h2 class="name"></h2><button class="btn small remove">Quitar</button></div>
+        <div class="verdict"></div>
+        <table class="people">
+          <thead><tr><th>Persona</th><th>Casco</th><th>Chaleco</th><th>Conf.</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="timing"></p>
+        <div class="review" hidden></div>
+        <div class="actions">
+          <a class="btn small dl-img" download>Descargar copia</a>
+          <a class="btn small dl-json" download>Descargar JSON</a>
+        </div>
+        <details><summary>Detecciones en bruto</summary><pre class="raw"></pre></details>
+      </div>
+    </article>
+  </template>
+
+  <template id="video-card">
+    <article class="card video">
+      <div class="card-img">
+        <div class="player"><video controls muted playsinline></video><canvas></canvas></div>
+      </div>
+      <div class="card-side">
+        <div class="card-head"><h2 class="name"></h2><button class="btn small remove">Quitar</button></div>
+        <div class="verdict"></div>
+        <progress max="1" value="0" hidden></progress>
+        <div class="done">
+          <h3>Incidencias</h3>
+          <ul class="incidents"></ul>
+          <div class="review" hidden></div>
+          <h3>Personas en el vídeo</h3>
+          <div class="timeline"></div>
+          <table class="people">
+            <thead><tr><th>Persona</th><th>En plano</th><th>Casco</th><th>Chaleco</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <h3>Capturas marcadas</h3>
+          <div class="shots"></div>
+          <div class="actions"><a class="btn small dl-json" download>Descargar JSON</a></div>
+          <p class="timing"></p>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
