@@ -1,0 +1,25 @@
+# Safety Photo Reviewer
+
+> Free, open-source web app that finds people without a hard hat or a hi-vis vest in construction site photos and videos, lets a person confirm each finding, and creates a PDF safety report. Runs entirely in the browser (ONNX Runtime Web, WebGPU or WebAssembly); photos and videos are never uploaded. AGPL-3.0 licence.
+
+- App: https://diegogonzalezcloud.github.io/safety-photo-reviewer/
+- Source: https://github.com/diegogonzalezcloud/safety-photo-reviewer
+- Model card: https://github.com/diegogonzalezcloud/safety-photo-reviewer/blob/main/models/MODEL_CARD.md
+- Author: Diego González Pascual. Demo tool: it does not replace a safety professional.
+
+## How it works
+
+1. Choose photos or videos (MP4 with H.264), or use the sample photos.
+2. The app detects people, hard hats and hi-vis vests (YOLO11s COCO and SafetyVision YOLOv8s models, about 80 MB, downloaded once and cached).
+3. Review each file and tick only the real violations; what the models cannot see clearly is marked "not verifiable" instead of guessed. Videos get a timeline of violations.
+4. Create the PDF: one page per issue (status, assignee, due date, captures, notes) and a final summary to sign. One issue per file or per person.
+
+## Details
+
+- Interface in English, Spanish and Italian, with a built-in user guide.
+- Strict Content-Security-Policy: the page cannot send data to any other site.
+- Run locally: node tools/serve.mjs, then http://localhost:8805. npm run check verifies translations, checksums and security.
+
+## Limits
+
+Only hard hats and hi-vis vests. Bare heads and people under about 150 px tall in videos are often not verifiable. Results are not saved: create the PDF before closing the page. The PDF supports Latin characters only.
